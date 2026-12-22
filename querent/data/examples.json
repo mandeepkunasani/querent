@@ -1,0 +1,10 @@
+[
+ {"question": "How many products are in each category?", "sql": "SELECT c.name AS category, COUNT(*) AS products FROM products p JOIN categories c ON c.id = p.category_id GROUP BY c.name ORDER BY products DESC"},
+ {"question": "Monthly orders in 2025", "sql": "SELECT substr(ordered_on, 1, 7) AS month, COUNT(*) AS orders FROM orders WHERE ordered_on >= '2025-01-01' AND ordered_on < '2026-01-01' GROUP BY month ORDER BY month"},
+ {"question": "Revenue for each store last year", "sql": "SELECT s.name AS store, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS revenue FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN stores s ON s.id = o.store_id WHERE o.status <> 'cancelled' AND o.ordered_on >= '2025-01-01' AND o.ordered_on < '2026-01-01' GROUP BY s.name ORDER BY revenue DESC"},
+ {"question": "Customers who have never placed an order", "sql": "SELECT c.full_name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL"},
+ {"question": "Share of orders by payment method", "sql": "SELECT method, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct FROM payments GROUP BY method ORDER BY pct DESC"},
+ {"question": "Repeat customers with more than 10 orders", "sql": "SELECT c.full_name, COUNT(*) AS orders FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.id, c.full_name HAVING COUNT(*) > 10 ORDER BY orders DESC"},
+ {"question": "Average basket size in items", "sql": "SELECT ROUND(AVG(n), 2) AS items_per_order FROM (SELECT order_id, COUNT(*) AS n FROM order_items GROUP BY order_id) t"},
+ {"question": "Cancellation rate by channel", "sql": "SELECT channel, ROUND(100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) AS cancel_pct FROM orders GROUP BY channel ORDER BY cancel_pct DESC"}
+]

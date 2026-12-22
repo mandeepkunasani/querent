@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "querent"
+version = "0.1.0"
+description = "Plain-English questions to safe, checked SQL over PostgreSQL and SQLite. Developed by Mandeep Kunasani."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Mandeep Kunasani", email = "mandeepkunasani@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.110", "uvicorn>=0.27"]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+claude = ["anthropic>=2.20"]
+dev = ["pytest>=8", "httpx>=0.27", "psycopg[binary]>=3.1"]
+
+[project.scripts]
+querent = "querent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["querent*"]
+
+[tool.setuptools.package-data]
+querent = ["data/*.json", "web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

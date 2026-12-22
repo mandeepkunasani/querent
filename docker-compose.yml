@@ -1,0 +1,25 @@
+# Querent with the Monsoon Market sample in PostgreSQL.
+# Developed by Mandeep Kunasani. Support: mandeepkunasani@gmail.com, 9573462444
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: querent
+      POSTGRES_DB: monsoon
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+  seed:
+    build: .
+    command: ["querent", "sample", "postgresql://postgres:querent@db:5432/monsoon"]
+    depends_on:
+      db: { condition: service_healthy }
+  app:
+    build: .
+    ports: ["8040:8040"]
+    environment:
+      QUERENT_DB: postgresql://postgres:querent@db:5432/monsoon
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on:
+      seed: { condition: service_completed_successfully }
